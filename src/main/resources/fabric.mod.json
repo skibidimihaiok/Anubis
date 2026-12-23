@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "meteorfake",
+  "version": "${version}",
+  "name": "Meteor Fake",
+  "description": "A cosmetic Meteor-style client GUI. Modules only change their displayed toggle state.",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["local.meteorfake.MeteorFakeClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
