@@ -1,5 +1,6 @@
 package local.meteorfake;
 
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
@@ -73,8 +74,10 @@ public final class FakeClickGui extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
+    public boolean mouseClicked(Click click, boolean doubled) {
+        double mouseX = click.x();
+        double mouseY = click.y();
+        if (click.button() != 0) return super.mouseClicked(click, doubled);
 
         for (int i = 0; i < CATEGORIES.length; i++) {
             int y = panelY + 43 + i * 34;
@@ -97,7 +100,7 @@ public final class FakeClickGui extends Screen {
                 return true;
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(click, doubled);
     }
 
     private static int moduleIndex(int category, int module) {
