@@ -10,6 +10,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.screen.slot.SlotActionType;
@@ -181,7 +182,26 @@ public final class IonmaticaBuilder {
                     hitSide.getOffsetX() * 0.499, hitSide.getOffsetY() * 0.499, hitSide.getOffsetZ() * 0.499);
             BlockHitResult result = new BlockHitResult(hit, hitSide, support, false);
             if (client.player.getEyePos().squaredDistanceTo(hit) > 25.0) continue;
-            if (client.interactionManager.interactBlock(client.player, Hand.MAIN_HAND, result).isAccepted()) {
+            // Temporarily aim at the schematic target. Litematica's own
+            // interaction-manager mixin can then intercept this click for Easy Place.
+            // If Easy Place is disabled or unavailable, the support-face click below
+            // is processed as an ordinary vanilla placement.
+            float oldYaw = client.player.getYaw();
+            float oldPitch = client.player.getPitch();
+            Vec3d look = Vec3d.ofCenter(target).subtract(client.player.getEyePos());
+            double horizontal = Math.sqrt(look.x * look.x + look.z * look.z);
+            float yaw = (float) (MathHelper.atan2(look.z, look.x) * (180.0 / Math.PI)) - 90.0F;
+            float pitch = (float) (-(MathHelper.atan2(look.y, horizontal) * (180.0 / Math.PI)));
+            client.player.setYaw(yaw);
+            client.player.setPitch(pitch);
+            boolean accepted;
+            try {
+                accepted = client.interactionManager.interactBlock(client.player, Hand.MAIN_HAND, result).isAccepted();
+            } finally {
+                client.player.setYaw(oldYaw);
+                client.player.setPitch(oldPitch);
+            }
+            if (accepted) {
                 client.player.swingHand(Hand.MAIN_HAND);
                 return true;
             }
