@@ -33,6 +33,8 @@ public final class IonmaticaBuilder {
     private static boolean litematicaFound;
     private static boolean baritoneFound;
     private static String detail = "Waiting for Litematica";
+    private static BlockPos lastPathTarget;
+    private static int pathCooldown;
 
     private IonmaticaBuilder() {}
 
@@ -43,6 +45,7 @@ public final class IonmaticaBuilder {
 
     public static void tick(MinecraftClient client) {
         if (client.player == null || client.world == null || client.interactionManager == null) return;
+        if (pathCooldown > 0) pathCooldown--;
         if (++tick % 20 == 0) refreshQueue(client);
         if (!running) return;
         if (queue.isEmpty()) {
@@ -78,7 +81,11 @@ public final class IonmaticaBuilder {
 
         if (client.player.getBlockPos().getSquaredDistance(target) > 25.0) {
             detail = "Walking to " + target.getX() + ", " + target.getY() + ", " + target.getZ();
-            requestBaritone(target);
+            if (pathCooldown == 0 || !target.equals(lastPathTarget)) {
+                requestBaritone(target.up());
+                lastPathTarget = target.toImmutable();
+                pathCooldown = 60;
+            }
             return;
         }
         if (placeNormally(client, target)) {
