@@ -1,17 +1,21 @@
 {
   "schemaVersion": 1,
-  "id": "meteorfake",
+  "id": "ionmatica",
   "version": "${version}",
-  "name": "Meteor Fake",
-  "description": "A cosmetic Meteor-style client GUI. Modules only change their displayed toggle state.",
+  "name": "Ionmatica",
+  "description": "A modern schematic-building assistant for Fabric 1.21.11.",
   "environment": "client",
   "entrypoints": {
-    "client": ["local.meteorfake.MeteorFakeClient"]
+    "client": ["dev.ionmatica.client.IonmaticaClient"]
   },
   "depends": {
     "fabricloader": ">=0.19.0",
     "minecraft": "1.21.11",
     "java": ">=21",
     "fabric-api": "*"
+  },
+  "suggests": {
+    "litematica": "*",
+    "baritone": "*"
   }
 }
