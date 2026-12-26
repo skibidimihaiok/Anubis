@@ -68,7 +68,7 @@ public final class IonmaticaBuilder {
         if (hotbar < 0) {
             int inventorySlot = findInventoryItem(client.player.getInventory(), item);
             if (inventorySlot >= 0) {
-                int hotbarSlot = client.player.getInventory().selectedSlot;
+                int hotbarSlot = client.player.getInventory().getSelectedSlot();
                 client.interactionManager.clickSlot(0, inventorySlot, hotbarSlot, SlotActionType.SWAP, client.player);
                 hotbar = hotbarSlot;
             }
@@ -77,7 +77,7 @@ public final class IonmaticaBuilder {
             detail = "Missing: " + item.getName().getString();
             return;
         }
-        client.player.getInventory().selectedSlot = hotbar;
+        client.player.getInventory().setSelectedSlot(hotbar);
 
         if (client.player.getBlockPos().getSquaredDistance(target) > 25.0) {
             detail = "Walking to " + target.getX() + ", " + target.getY() + ", " + target.getZ();
@@ -127,7 +127,7 @@ public final class IonmaticaBuilder {
                 }
             }
         }
-        queue.sort(Comparator.comparingDouble(p -> p.getSquaredDistance(client.player.getPos())));
+        queue.sort(Comparator.comparingDouble(p -> p.getSquaredDistance(new Vec3d(client.player.getX(), client.player.getY(), client.player.getZ()))));
         IonmaticaState.setProgress(Math.max(0, total - queue.size()), total,
                 queue.isEmpty() ? "Area complete" : (litematicaFound ? "Placement detected" : "Scanning"));
         detail = queue.size() + " blocks remaining nearby";
