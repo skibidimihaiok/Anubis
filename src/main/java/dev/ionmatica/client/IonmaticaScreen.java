@@ -60,18 +60,17 @@ public final class IonmaticaScreen extends Screen {
         ctx.drawText(textRenderer, IonmaticaState.getPercent() + "%", contentX + contentW - 39,
                 progressY + 30, 0xFFC9B9FF, false);
 
-        int actionY = progressY + 87;
-        ctx.fill(contentX, actionY, contentX + contentW, actionY + 28, 0xFF382D59);
+        int actionY = progressY + 80;
+        ctx.fill(contentX, actionY, contentX + contentW, actionY + 26, 0xFF382D59);
         ctx.drawCenteredTextWithShadow(textRenderer, "AUTOMATIC BUILDER — IN DEVELOPMENT",
-                contentX + contentW / 2, actionY + 10, 0xFFE5DCFF);
+                contentX + contentW / 2, actionY + 9, 0xFFE5DCFF);
 
-        boolean hudHover = mouseX >= contentX && mouseX <= contentX + contentW
-                && mouseY >= actionY + 39 && mouseY <= actionY + 64;
-        ctx.fill(contentX, actionY + 39, contentX + contentW, actionY + 64,
+        boolean hudHover = inside(mouseX, mouseY, contentX, actionY + 34, contentW, 25);
+        ctx.fill(contentX, actionY + 34, contentX + contentW, actionY + 59,
                 hudHover ? 0xFF30394B : 0xFF252D3B);
         ctx.drawCenteredTextWithShadow(textRenderer,
                 IonmaticaState.isHudVisible() ? "HUD OVERLAY  •  ON" : "HUD OVERLAY  •  OFF",
-                contentX + contentW / 2, actionY + 48, 0xFFD8DDF0);
+                contentX + contentW / 2, actionY + 42, 0xFFD8DDF0);
 
         super.render(ctx, mouseX, mouseY, delta);
     }
@@ -85,14 +84,17 @@ public final class IonmaticaScreen extends Screen {
                 selected ? 0xFFE7DEFF : 0xFF9AA4B8, false);
     }
 
+    private static boolean inside(double mouseX, double mouseY, int x, int y, int w, int h) {
+        return mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
+    }
+
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
         if (click.button() == 0) {
             int contentX = left + 148;
             int contentW = PANEL_W - 170;
-            int actionY = top + 112 + 66 + 78 + 74 + 13;
-            if (click.x() >= contentX && click.x() <= contentX + contentW
-                    && click.y() >= actionY + 39 && click.y() <= actionY + 64) {
+            int actionY = top + 112 + 78 + 80;
+            if (inside(click.x(), click.y(), contentX, actionY + 34, contentW, 25)) {
                 IonmaticaState.setHudVisible(!IonmaticaState.isHudVisible());
                 return true;
             }
