@@ -6,21 +6,16 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
 public final class IonmaticaScreen extends Screen {
-    private static final int PANEL_W = 520;
-    private static final int PANEL_H = 330;
-    private int left;
-    private int top;
+    private static final int PANEL_W = 520, PANEL_H = 330;
+    private int left, top;
 
-    public IonmaticaScreen() {
-        super(Text.literal("Ionmatica"));
-    }
+    public IonmaticaScreen() { super(Text.literal("Ionmatica")); }
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         renderBackground(ctx, mouseX, mouseY, delta);
         left = (width - PANEL_W) / 2;
         top = (height - PANEL_H) / 2;
-
         ctx.fill(left, top, left + PANEL_W, top + PANEL_H, 0xF0111420);
         ctx.fill(left, top, left + PANEL_W, top + 3, 0xFF8B6CFF);
         ctx.fill(left, top + 3, left + PANEL_W, top + 55, 0xFF191E2C);
@@ -37,41 +32,40 @@ public final class IonmaticaScreen extends Screen {
         ctx.drawText(textRenderer, "CLIENT", left + 17, top + PANEL_H - 37, 0xFF737D91, false);
         ctx.drawText(textRenderer, "No Meteor required", left + 17, top + PANEL_H - 23, 0xFF9AA4B8, false);
 
-        int contentX = left + 148;
-        int contentW = PANEL_W - 170;
-        ctx.drawText(textRenderer, "Builder overview", contentX, top + 72, 0xFFF0EEFF, false);
-        ctx.drawText(textRenderer, "Your schematic workflow at a glance.", contentX, top + 88, 0xFF969EB1, false);
+        int cx = left + 148, cw = PANEL_W - 170;
+        ctx.drawText(textRenderer, "Builder overview", cx, top + 72, 0xFFF0EEFF, false);
+        ctx.drawText(textRenderer, "Automatic placement from the active schematic.", cx, top + 88, 0xFF969EB1, false);
 
-        int cardY = top + 112;
-        ctx.fill(contentX, cardY, contentX + contentW, cardY + 66, 0xFF1D2433);
-        ctx.fill(contentX, cardY, contentX + 3, cardY + 66, 0xFF8B6CFF);
-        ctx.drawText(textRenderer, "CURRENT STATUS", contentX + 14, cardY + 11, 0xFF9DA7BB, false);
-        ctx.drawText(textRenderer, IonmaticaState.getStatus(), contentX + 14, cardY + 29, 0xFFF0EEFF, false);
-        ctx.drawText(textRenderer, "Litematica connection pending", contentX + 14, cardY + 47, 0xFFB8A7FF, false);
+        int cy = top + 112;
+        ctx.fill(cx, cy, cx + cw, cy + 66, 0xFF1D2433);
+        ctx.fill(cx, cy, cx + 3, cy + 66, 0xFF8B6CFF);
+        ctx.drawText(textRenderer, "BUILDER STATUS", cx + 14, cy + 11, 0xFF9DA7BB, false);
+        ctx.drawText(textRenderer, IonmaticaBuilder.getDetail(), cx + 14, cy + 29, 0xFFF0EEFF, false);
+        ctx.drawText(textRenderer, IonmaticaBuilder.isRunning() ? "Automation active" : "Automation paused",
+                cx + 14, cy + 47, 0xFFB8A7FF, false);
 
-        int progressY = cardY + 78;
-        ctx.fill(contentX, progressY, contentX + contentW, progressY + 74, 0xFF1D2433);
-        ctx.drawText(textRenderer, "BUILD PROGRESS", contentX + 14, progressY + 12, 0xFF9DA7BB, false);
+        int py = cy + 78;
+        ctx.fill(cx, py, cx + cw, py + 74, 0xFF1D2433);
+        ctx.drawText(textRenderer, "BUILD PROGRESS", cx + 14, py + 12, 0xFF9DA7BB, false);
         ctx.drawText(textRenderer, IonmaticaState.getCompleted() + " / " + IonmaticaState.getTotal() + " blocks",
-                contentX + 14, progressY + 30, 0xFFF0EEFF, false);
-        ctx.fill(contentX + 14, progressY + 51, contentX + contentW - 14, progressY + 57, 0xFF343B4C);
-        int barW = (contentW - 28) * IonmaticaState.getPercent() / 100;
-        if (barW > 0) ctx.fill(contentX + 14, progressY + 51, contentX + 14 + barW, progressY + 57, 0xFF9A7BFF);
-        ctx.drawText(textRenderer, IonmaticaState.getPercent() + "%", contentX + contentW - 39,
-                progressY + 30, 0xFFC9B9FF, false);
+                cx + 14, py + 30, 0xFFF0EEFF, false);
+        ctx.fill(cx + 14, py + 51, cx + cw - 14, py + 57, 0xFF343B4C);
+        int bw = (cw - 28) * IonmaticaState.getPercent() / 100;
+        if (bw > 0) ctx.fill(cx + 14, py + 51, cx + 14 + bw, py + 57, 0xFF9A7BFF);
+        ctx.drawText(textRenderer, IonmaticaState.getPercent() + "%", cx + cw - 39,
+                py + 30, 0xFFC9B9FF, false);
 
-        int actionY = progressY + 80;
-        ctx.fill(contentX, actionY, contentX + contentW, actionY + 26, 0xFF382D59);
-        ctx.drawCenteredTextWithShadow(textRenderer, "AUTOMATIC BUILDER — IN DEVELOPMENT",
-                contentX + contentW / 2, actionY + 9, 0xFFE5DCFF);
-
-        boolean hudHover = inside(mouseX, mouseY, contentX, actionY + 34, contentW, 25);
-        ctx.fill(contentX, actionY + 34, contentX + contentW, actionY + 59,
-                hudHover ? 0xFF30394B : 0xFF252D3B);
+        int ay = py + 80;
+        boolean runHover = inside(mouseX, mouseY, cx, ay, cw, 26);
+        ctx.fill(cx, ay, cx + cw, ay + 26, runHover ? 0xFF514078 : 0xFF382D59);
+        ctx.drawCenteredTextWithShadow(textRenderer,
+                IonmaticaBuilder.isRunning() ? "PAUSE AUTOMATIC BUILDER" : "START AUTOMATIC BUILDER",
+                cx + cw / 2, ay + 9, 0xFFE5DCFF);
+        boolean hudHover = inside(mouseX, mouseY, cx, ay + 34, cw, 25);
+        ctx.fill(cx, ay + 34, cx + cw, ay + 59, hudHover ? 0xFF30394B : 0xFF252D3B);
         ctx.drawCenteredTextWithShadow(textRenderer,
                 IonmaticaState.isHudVisible() ? "HUD OVERLAY  •  ON" : "HUD OVERLAY  •  OFF",
-                contentX + contentW / 2, actionY + 42, 0xFFD8DDF0);
-
+                cx + cw / 2, ay + 42, 0xFFD8DDF0);
         super.render(ctx, mouseX, mouseY, delta);
     }
 
@@ -84,17 +78,19 @@ public final class IonmaticaScreen extends Screen {
                 selected ? 0xFFE7DEFF : 0xFF9AA4B8, false);
     }
 
-    private static boolean inside(double mouseX, double mouseY, int x, int y, int w, int h) {
-        return mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
+    private static boolean inside(double x, double y, int rx, int ry, int w, int h) {
+        return x >= rx && x <= rx + w && y >= ry && y <= ry + h;
     }
 
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
         if (click.button() == 0) {
-            int contentX = left + 148;
-            int contentW = PANEL_W - 170;
-            int actionY = top + 112 + 78 + 80;
-            if (inside(click.x(), click.y(), contentX, actionY + 34, contentW, 25)) {
+            int cx = left + 148, cw = PANEL_W - 170, ay = top + 112 + 78 + 80;
+            if (inside(click.x(), click.y(), cx, ay, cw, 26)) {
+                IonmaticaBuilder.toggle();
+                return true;
+            }
+            if (inside(click.x(), click.y(), cx, ay + 34, cw, 25)) {
                 IonmaticaState.setHudVisible(!IonmaticaState.isHudVisible());
                 return true;
             }
@@ -103,7 +99,5 @@ public final class IonmaticaScreen extends Screen {
     }
 
     @Override
-    public boolean shouldPause() {
-        return false;
-    }
+    public boolean shouldPause() { return false; }
 }
