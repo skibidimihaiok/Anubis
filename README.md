@@ -17,7 +17,7 @@ A client-side schematic-building assistant for **Minecraft Java 1.21.11 + Fabric
 
 - Install Litematica for placement scanning. The scanner currently inspects a 41×41 horizontal area and 33 vertical levels around the player; it refreshes as the player moves.
 - Install Baritone separately for autonomous navigation. Without it, Ionmatica cannot walk the player to out-of-reach targets.
-- Litematica Easy Place remains optional and is not directly invoked through a stable public API in this build. The builder uses normal interaction as its fallback; Easy Place behavior depends on Litematica's own interaction hooks and server configuration.
+- Placement temporarily aims at the queued schematic block and routes the interaction through Litematica's own interaction-manager hook, allowing Easy Place to intercept it when enabled. If Easy Place is disabled or unavailable, Ionmatica falls back to a normal support-face interaction. Litematica's Easy Place setting and any required server protocol support still apply.
 - The builder is experimental. Test in a single-player world or a server where automation is permitted. Block placement is limited by reach, support faces, available items, server rules, and block-specific placement behavior.
 - It does not load .litematic files itself; it reads the currently active Litematica schematic world.
 
