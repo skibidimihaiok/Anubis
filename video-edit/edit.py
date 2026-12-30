@@ -47,7 +47,7 @@ def main() -> None:
         "borderw=3:bordercolor=0x351307@0.85:"
         "shadowcolor=0xFF5A12@0.75:shadowx=0:shadowy=0:"
         "x=(w-text_w)/2:y=h*0.16:"
-        "alpha='if(lt(t,0.5),t/0.5,if(lt(t,3.8,1,if(lt(t,4.4),(4.4-t)/0.6,0)))'"
+        "alpha='if(lt(t,0.5),t/0.5,if(lt(t,3.8),1,if(lt(t,4.4),(4.4-t)/0.6,0)))'"
     )
     if args.font:
         if not args.font.is_file():
