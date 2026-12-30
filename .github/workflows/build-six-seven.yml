@@ -1,0 +1,60 @@
+name: Build Six Seven Client
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Tag of the GitHub Release containing 67v3 by herium.lol.zip"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Download source ZIP from this release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/sixseven-source"
+          gh release download "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern "67v3 by herium.lol.zip" \
+            --dir "$RUNNER_TEMP/sixseven-source"
+          test -s "$RUNNER_TEMP/sixseven-source/67v3 by herium.lol.zip"
+          unzip -q "$RUNNER_TEMP/sixseven-source/67v3 by herium.lol.zip" -d "$RUNNER_TEMP/sixseven-extracted"
+          SRC_ROOT="$(find "$RUNNER_TEMP/sixseven-extracted" -type f -name gradlew -print -quit | sed 's#/gradlew$##')"
+          test -n "$SRC_ROOT"
+          test -f "$SRC_ROOT/settings.gradle"
+          echo "SRC_ROOT=$SRC_ROOT" >> "$GITHUB_ENV"
+
+      - name: Build Fabric mod
+        run: |
+          set -euo pipefail
+          chmod +x "$SRC_ROOT/gradlew"
+          cd "$SRC_ROOT"
+          ./gradlew clean build --no-daemon
+          mkdir -p "$RUNNER_TEMP/sixseven-output"
+          find "$SRC_ROOT/build/libs" -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' -exec cp {} "$RUNNER_TEMP/sixseven-output/" \;
+          test -n "$(find "$RUNNER_TEMP/sixseven-output" -maxdepth 1 -type f -name '*.jar' -print -quit)"
+
+      - name: Upload Minecraft mod JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: six-seven-client-minecraft-1.21.11
+          path: ${{ runner.temp }}/sixseven-output/*.jar
+          if-no-files-found: error
+          retention-days: 14
