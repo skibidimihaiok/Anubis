@@ -32,9 +32,13 @@ jobs:
           mkdir -p "$RUNNER_TEMP/sixseven-source"
           gh release download "$RELEASE_TAG" \
             --repo "$GITHUB_REPOSITORY" \
-            --pattern "67v3 by herium.lol.zip" \
+            --pattern "67v3-by-herium-lol.zip.part*" \
             --dir "$RUNNER_TEMP/sixseven-source"
-          test -s "$RUNNER_TEMP/sixseven-source/67v3 by herium.lol.zip"
+          test -s "$RUNNER_TEMP/sixseven-source/67v3-by-herium-lol.zip.part00"
+          test -s "$RUNNER_TEMP/sixseven-source/67v3-by-herium-lol.zip.part01"
+          cat "$RUNNER_TEMP/sixseven-source/67v3-by-herium-lol.zip.part00" \
+              "$RUNNER_TEMP/sixseven-source/67v3-by-herium-lol.zip.part01" \
+              > "$RUNNER_TEMP/sixseven-source/67v3 by herium.lol.zip"
           unzip -q "$RUNNER_TEMP/sixseven-source/67v3 by herium.lol.zip" -d "$RUNNER_TEMP/sixseven-extracted"
           SRC_ROOT="$(find "$RUNNER_TEMP/sixseven-extracted" -type f -name gradlew -print -quit | sed 's#/gradlew$##')"
           test -n "$SRC_ROOT"
