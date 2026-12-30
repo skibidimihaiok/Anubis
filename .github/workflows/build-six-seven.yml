@@ -3,6 +3,10 @@ name: Build Six Seven Client
 on:
   release:
     types: [published]
+  push:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/build-six-seven.yml"
   workflow_dispatch:
     inputs:
       release_tag:
@@ -26,20 +30,27 @@ jobs:
       - name: Download source ZIP from this release
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag || 'six-seven-build' }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/sixseven-source"
-          gh release download "$RELEASE_TAG" \
-            --repo "$GITHUB_REPOSITORY" \
-            --pattern "67v3-by-herium-lol.zip.part*" \
-            --dir "$RUNNER_TEMP/sixseven-source"
-          test -s "$RUNNER_TEMP/sixseven-source/67v3-by-herium-lol.zip.part00"
-          test -s "$RUNNER_TEMP/sixseven-source/67v3-by-herium-lol.zip.part01"
-          cat "$RUNNER_TEMP/sixseven-source/67v3-by-herium-lol.zip.part00" \
-              "$RUNNER_TEMP/sixseven-source/67v3-by-herium-lol.zip.part01" \
-              > "$RUNNER_TEMP/sixseven-source/67v3 by herium.lol.zip"
-          unzip -q "$RUNNER_TEMP/sixseven-source/67v3 by herium.lol.zip" -d "$RUNNER_TEMP/sixseven-extracted"
+          curl --fail --location --retry 3 \
+            "https://github.com/user-attachments/files/37027790/67v3-by-herium-lol.2.zip" \
+            --output "$RUNNER_TEMP/sixseven-source/attachment-a"
+          curl --fail --location --retry 3 \
+            "https://github.com/user-attachments/files/37027791/67v3-by-herium-lol.zip" \
+            --output "$RUNNER_TEMP/sixseven-source/attachment-b"
+
+          COMBINED="$RUNNER_TEMP/sixseven-source/67v3 by herium.lol.zip"
+          if cat "$RUNNER_TEMP/sixseven-source/attachment-a" "$RUNNER_TEMP/sixseven-source/attachment-b" > "$COMBINED" \
+             && unzip -tq "$COMBINED" >/dev/null 2>&1; then
+            echo "Source archive reconstructed in attachment A+B order."
+          else
+            cat "$RUNNER_TEMP/sixseven-source/attachment-b" "$RUNNER_TEMP/sixseven-source/attachment-a" > "$COMBINED"
+            unzip -tq "$COMBINED" >/dev/null
+            echo "Source archive reconstructed in attachment B+A order."
+          fi
+          unzip -q "$COMBINED" -d "$RUNNER_TEMP/sixseven-extracted"
           SRC_ROOT="$(find "$RUNNER_TEMP/sixseven-extracted" -type f -name gradlew -print -quit | sed 's#/gradlew$##')"
           test -n "$SRC_ROOT"
           test -f "$SRC_ROOT/settings.gradle"
